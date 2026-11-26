@@ -18,6 +18,8 @@ go test ./...
 Build the remote execution agent with `go build -o bin/testmesh-agent ./agent`.
 See the [agent guide](agent/README.md) for deployment and runner configuration.
 
+The [example infrastructure](examples/infra/README.md) is optional and runs separately from Studio.
+
 ## Repository layout
 
 | Path | Contents |

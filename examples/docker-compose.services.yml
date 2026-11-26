@@ -1,18 +1,16 @@
-version: '3.8'
-
 # Demo Microservices for Testing TestMesh
 # Use this to run the example microservices for E2E testing
-# Run with: docker-compose -f docker-compose.services.yml up
+# Run with: docker compose -f examples/docker-compose.services.yml up
 
 services:
   # User Service (Microservice)
   user-service:
     build:
-      context: ./demo-services/user-service
+      context: ../demo-services/user-service
       dockerfile: Dockerfile
     container_name: testmesh-user-service
     ports:
-      - "${USER_SERVICE_PORT:-5001}:5001"
+      - "127.0.0.1:${USER_SERVICE_PORT:-5001}:5001"
     environment:
       PORT: 5001
       DB_HOST: ${DATABASE_HOST:-postgres}
@@ -27,16 +25,16 @@ services:
       KAFKA_BROKERS: ${KAFKA_BROKERS:-kafka:9092}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
     networks:
-      - local-infra
+      - testmesh-example-infra
 
   # Product Service (Microservice)
   product-service:
     build:
-      context: ./demo-services/product-service
+      context: ../demo-services/product-service
       dockerfile: Dockerfile
     container_name: testmesh-product-service
     ports:
-      - "${PRODUCT_SERVICE_PORT:-5002}:5002"
+      - "127.0.0.1:${PRODUCT_SERVICE_PORT:-5002}:5002"
     environment:
       PORT: 5002
       DB_HOST: ${DATABASE_HOST:-postgres}
@@ -54,16 +52,16 @@ services:
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
     networks:
-      - local-infra
+      - testmesh-example-infra
 
   # Order Service (Microservice)
   order-service:
     build:
-      context: ./demo-services/order-service
+      context: ../demo-services/order-service
       dockerfile: Dockerfile
     container_name: testmesh-order-service
     ports:
-      - "${ORDER_SERVICE_PORT:-5003}:5003"
+      - "127.0.0.1:${ORDER_SERVICE_PORT:-5003}:5003"
     environment:
       PORT: 5003
       DB_HOST: ${DATABASE_HOST:-postgres}
@@ -83,16 +81,16 @@ services:
       NEO4J_USER: ${NEO4J_USER:-neo4j}
       NEO4J_PASSWORD: ${NEO4J_PASSWORD:-testmesh}
     networks:
-      - local-infra
+      - testmesh-example-infra
 
   # Notification Service (Microservice)
   notification-service:
     build:
-      context: ./demo-services/notification-service
+      context: ../demo-services/notification-service
       dockerfile: Dockerfile
     container_name: testmesh-notification-service
     ports:
-      - "${NOTIFICATION_SERVICE_PORT:-5004}:5004"
+      - "127.0.0.1:${NOTIFICATION_SERVICE_PORT:-5004}:5004"
     environment:
       PORT: 5004
       DB_HOST: ${DATABASE_HOST:-postgres}
@@ -107,17 +105,17 @@ services:
       KAFKA_BROKERS: ${KAFKA_BROKERS:-kafka:9092}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
     networks:
-      - local-infra
+      - testmesh-example-infra
 
   # Recommendation Service (gRPC :5005, HTTP :5006)
   recommendation-service:
     build:
-      context: ./demo-services/recommendation-service
+      context: ../demo-services/recommendation-service
       dockerfile: Dockerfile
     container_name: testmesh-recommendation-service
     ports:
-      - "${RECOMMENDATION_GRPC_PORT:-5005}:5005"
-      - "${RECOMMENDATION_HTTP_PORT:-5006}:5006"
+      - "127.0.0.1:${RECOMMENDATION_GRPC_PORT:-5005}:5005"
+      - "127.0.0.1:${RECOMMENDATION_HTTP_PORT:-5006}:5006"
     environment:
       GRPC_PORT: 5005
       PORT: 5006
@@ -134,11 +132,11 @@ services:
       NEO4J_PASSWORD: ${NEO4J_PASSWORD:-testmesh}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
     networks:
-      - local-infra
+      - testmesh-example-infra
     depends_on:
       - order-service
 
 networks:
-  local-infra:
+  testmesh-example-infra:
     external: true
-    name: local-infra
+    name: testmesh-example-infra

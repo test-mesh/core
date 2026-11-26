@@ -98,6 +98,7 @@ func toolGenerateTestPlan(args map[string]any) (*mcp.CallToolResult, error) {
 		filepath.Join(abs, "docker-compose.yml"),
 		filepath.Join(abs, "docker-compose.yaml"),
 		filepath.Join(abs, "docker-compose.services.yml"),
+		filepath.Join(abs, "examples", "docker-compose.services.yml"),
 	} {
 		if _, err := os.Stat(candidate); err == nil {
 			composePath = candidate
@@ -664,10 +665,10 @@ func toolRunSuite(args map[string]any) (*mcp.CallToolResult, error) {
 		}
 
 		// Collect unique targets across all flows.
-		httpTargets := map[string]bool{}   // base URL → seen
-		pgTargets := map[string]bool{}     // connection string → seen
-		kafkaTargets := map[string]bool{}  // broker address → seen
-		redisTargets := map[string]bool{}  // host:port → seen
+		httpTargets := map[string]bool{}  // base URL → seen
+		pgTargets := map[string]bool{}    // connection string → seen
+		kafkaTargets := map[string]bool{} // broker address → seen
+		redisTargets := map[string]bool{} // host:port → seen
 
 		// Which targets does each flow need?
 		flowNeeds := make(map[int]*flowTargets)
@@ -1080,21 +1081,21 @@ func generateCoverageAssessment(workspace *WorkspaceAnalysis) string {
 		for _, ep := range svc.Endpoints {
 			switch ep.Method {
 			case "POST":
-				est.happyPath++   // create happy path
-				est.errorCases++  // validation error (missing fields → 400)
-				est.edgeCases++   // idempotency (duplicate → 409)
+				est.happyPath++  // create happy path
+				est.errorCases++ // validation error (missing fields → 400)
+				est.edgeCases++  // idempotency (duplicate → 409)
 			case "GET":
-				est.happyPath++   // get happy path
+				est.happyPath++ // get happy path
 				if len(ep.PathParams) > 0 {
 					est.errorCases++ // not-found → 404
 				}
 			case "PUT", "PATCH":
-				est.happyPath++   // update happy path
-				est.errorCases++  // validation error
-				est.edgeCases++   // concurrent update
+				est.happyPath++  // update happy path
+				est.errorCases++ // validation error
+				est.edgeCases++  // concurrent update
 			case "DELETE":
-				est.happyPath++   // delete happy path
-				est.errorCases++  // not-found → 404
+				est.happyPath++  // delete happy path
+				est.errorCases++ // not-found → 404
 			default:
 				est.happyPath++
 			}
@@ -1373,10 +1374,10 @@ func probeKafka(broker string) string {
 			ID:     "probe",
 			Action: "kafka_consumer",
 			Config: map[string]interface{}{
-				"brokers":          []interface{}{broker},
-				"topic":            "__consumer_offsets",
-				"group_id":         "testmesh-probe",
-				"timeout":          "3s",
+				"brokers":           []interface{}{broker},
+				"topic":             "__consumer_offsets",
+				"group_id":          "testmesh-probe",
+				"timeout":           "3s",
 				"auto_offset_reset": "latest",
 			},
 		}},

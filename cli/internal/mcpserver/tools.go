@@ -227,7 +227,7 @@ func toolValidateFlow(args map[string]any) (*mcp.CallToolResult, error) {
 
 	var flowWrapper struct {
 		Flow struct {
-			Name     string                   `yaml:"name"`
+			Name     string           `yaml:"name"`
 			Steps    []map[string]any `yaml:"steps"`
 			Setup    []map[string]any `yaml:"setup"`
 			Teardown []map[string]any `yaml:"teardown"`
@@ -684,6 +684,7 @@ func toolAnalyzeWorkspace(args map[string]any) (*mcp.CallToolResult, error) {
 			filepath.Join(directory, "docker-compose.yml"),
 			filepath.Join(directory, "docker-compose.yaml"),
 			filepath.Join(directory, "docker-compose.services.yml"),
+			filepath.Join(directory, "examples", "docker-compose.services.yml"),
 		} {
 			if _, err := os.Stat(candidate); err == nil {
 				composePath = candidate
