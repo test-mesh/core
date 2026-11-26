@@ -4,7 +4,7 @@ project_name: testmesh
 builds:
   - id: testmesh
     binary: testmesh
-    main: ./core/cli
+    main: ./cli
     env:
       - CGO_ENABLED=0
     goos: [linux, darwin, windows]
@@ -14,7 +14,7 @@ builds:
         goarch: arm64
     ldflags:
       - -s -w
-      - -X github.com/test-mesh/core/core/cli/cmd.version={{.Version}}
+      - -X github.com/test-mesh/core/cli/cmd.version={{.Version}}
 
 archives:
   - name_template: >-

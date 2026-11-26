@@ -1,8 +1,8 @@
 package repository
 
 import (
-	"github.com/test-mesh/core/internal/storage/models"
 	"github.com/google/uuid"
+	"github.com/test-mesh/core/internal/storage/models"
 	"gorm.io/gorm"
 )
 
@@ -46,10 +46,18 @@ func (r *MockRepository) UpdateServer(server *models.MockServer) error {
 
 // ListServers retrieves mock servers with optional filters
 func (r *MockRepository) ListServers(executionID *uuid.UUID, status models.MockServerStatus, limit, offset int) ([]models.MockServer, int64, error) {
+	return r.ListServersInWorkspace(uuid.Nil, executionID, status, limit, offset)
+}
+
+func (r *MockRepository) ListServersInWorkspace(workspace uuid.UUID, executionID *uuid.UUID, status models.MockServerStatus, limit, offset int) ([]models.MockServer, int64, error) {
 	var servers []models.MockServer
 	var total int64
 
 	query := r.db.Model(&models.MockServer{})
+	if workspace != uuid.Nil {
+		executions := r.db.Model(&models.Execution{}).Select("id").Where("flow_id IN (?)", r.db.Model(&models.Flow{}).Select("id").Where("workspace_id = ?", workspace))
+		query = query.Where("workspace_id = ? OR (workspace_id IS NULL AND execution_id IN (?))", workspace, executions)
+	}
 
 	if executionID != nil {
 		query = query.Where("execution_id = ?", *executionID)

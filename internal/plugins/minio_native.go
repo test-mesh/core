@@ -12,7 +12,7 @@ import (
 
 	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
-	"github.com/test-mesh/core/core/runner/assertions"
+	"github.com/test-mesh/core/internal/runner/assertions"
 	"github.com/test-mesh/core/internal/storage/models"
 	"go.uber.org/zap"
 )

@@ -20,6 +20,7 @@ const (
 
 // MockServer represents a mock server instance
 type MockServer struct {
+	WorkspaceID *uuid.UUID       `gorm:"type:uuid;index" json:"workspace_id,omitempty"`
 	ID          uuid.UUID        `gorm:"type:uuid;primary_key;default:gen_random_uuid()" json:"id"`
 	ExecutionID *uuid.UUID       `gorm:"type:uuid;index" json:"execution_id,omitempty"`
 	Execution   *Execution       `gorm:"foreignKey:ExecutionID" json:"execution,omitempty"`
@@ -40,17 +41,17 @@ func (MockServer) TableName() string {
 
 // MockEndpoint represents a mock endpoint configuration
 type MockEndpoint struct {
-	ID             uuid.UUID       `gorm:"type:uuid;primary_key;default:gen_random_uuid()" json:"id"`
-	MockServerID   uuid.UUID       `gorm:"type:uuid;not null;index" json:"mock_server_id"`
-	MockServer     *MockServer     `gorm:"foreignKey:MockServerID" json:"mock_server,omitempty"`
-	Path           string          `gorm:"not null" json:"path"`
-	Method         string          `gorm:"not null" json:"method"`
-	MatchConfig    MatchConfig     `gorm:"type:jsonb" json:"match_config"`
-	ResponseConfig ResponseConfig  `gorm:"type:jsonb;not null" json:"response_config"`
-	StateConfig    *StateConfig    `gorm:"type:jsonb" json:"state_config,omitempty"`
-	Priority       int             `gorm:"default:0" json:"priority"` // Higher priority = match first
-	CreatedAt      time.Time       `json:"created_at"`
-	UpdatedAt      time.Time       `json:"updated_at"`
+	ID             uuid.UUID      `gorm:"type:uuid;primary_key;default:gen_random_uuid()" json:"id"`
+	MockServerID   uuid.UUID      `gorm:"type:uuid;not null;index" json:"mock_server_id"`
+	MockServer     *MockServer    `gorm:"foreignKey:MockServerID" json:"mock_server,omitempty"`
+	Path           string         `gorm:"not null" json:"path"`
+	Method         string         `gorm:"not null" json:"method"`
+	MatchConfig    MatchConfig    `gorm:"type:jsonb" json:"match_config"`
+	ResponseConfig ResponseConfig `gorm:"type:jsonb;not null" json:"response_config"`
+	StateConfig    *StateConfig   `gorm:"type:jsonb" json:"state_config,omitempty"`
+	Priority       int            `gorm:"default:0" json:"priority"` // Higher priority = match first
+	CreatedAt      time.Time      `json:"created_at"`
+	UpdatedAt      time.Time      `json:"updated_at"`
 }
 
 // TableName specifies the table name with schema
@@ -83,13 +84,13 @@ func (mc MatchConfig) Value() (driver.Value, error) {
 
 // ResponseConfig defines the mock response
 type ResponseConfig struct {
-	StatusCode  int                    `json:"status_code"`
-	Headers     map[string]string      `json:"headers,omitempty"`
-	Body        interface{}            `json:"body,omitempty"`
-	BodyJSON    map[string]interface{} `json:"body_json,omitempty"`
-	BodyText    string                 `json:"body_text,omitempty"`
-	DelayMs     int                    `json:"delay_ms,omitempty"`     // Response delay
-	Template    bool                   `json:"template,omitempty"`     // Use templating
+	StatusCode   int                    `json:"status_code"`
+	Headers      map[string]string      `json:"headers,omitempty"`
+	Body         interface{}            `json:"body,omitempty"`
+	BodyJSON     map[string]interface{} `json:"body_json,omitempty"`
+	BodyText     string                 `json:"body_text,omitempty"`
+	DelayMs      int                    `json:"delay_ms,omitempty"`      // Response delay
+	Template     bool                   `json:"template,omitempty"`      // Use templating
 	TemplateVars map[string]interface{} `json:"template_vars,omitempty"` // Template variables
 }
 
@@ -109,11 +110,11 @@ func (rc ResponseConfig) Value() (driver.Value, error) {
 
 // StateConfig defines stateful behavior
 type StateConfig struct {
-	StateKey    string                 `json:"state_key"`              // Key in state store
+	StateKey     string                 `json:"state_key"`               // Key in state store
 	InitialValue interface{}            `json:"initial_value,omitempty"` // Initial state value
-	UpdateRule  string                 `json:"update_rule,omitempty"`  // How to update state (increment, set, etc.)
-	UpdateValue interface{}            `json:"update_value,omitempty"` // Value to update with
-	Condition   map[string]interface{} `json:"condition,omitempty"`    // Conditional state logic
+	UpdateRule   string                 `json:"update_rule,omitempty"`   // How to update state (increment, set, etc.)
+	UpdateValue  interface{}            `json:"update_value,omitempty"`  // Value to update with
+	Condition    map[string]interface{} `json:"condition,omitempty"`     // Conditional state logic
 }
 
 // Scan implements sql.Scanner interface for JSONB
@@ -132,18 +133,18 @@ func (sc StateConfig) Value() (driver.Value, error) {
 
 // MockRequest represents a logged request to a mock server
 type MockRequest struct {
-	ID           uuid.UUID  `gorm:"type:uuid;primary_key;default:gen_random_uuid()" json:"id"`
-	MockServerID uuid.UUID  `gorm:"type:uuid;not null;index" json:"mock_server_id"`
+	ID           uuid.UUID   `gorm:"type:uuid;primary_key;default:gen_random_uuid()" json:"id"`
+	MockServerID uuid.UUID   `gorm:"type:uuid;not null;index" json:"mock_server_id"`
 	MockServer   *MockServer `gorm:"foreignKey:MockServerID" json:"mock_server,omitempty"`
-	EndpointID   *uuid.UUID `gorm:"type:uuid;index" json:"endpoint_id,omitempty"`
-	Method       string     `gorm:"not null" json:"method"`
-	Path         string     `gorm:"not null" json:"path"`
-	Headers      JSONMap    `gorm:"type:jsonb" json:"headers"`
-	QueryParams  JSONMap    `gorm:"type:jsonb" json:"query_params"`
-	Body         string     `json:"body"`
-	Matched      bool       `gorm:"default:false" json:"matched"`
-	ResponseCode int        `json:"response_code"`
-	ReceivedAt   time.Time  `gorm:"default:CURRENT_TIMESTAMP" json:"received_at"`
+	EndpointID   *uuid.UUID  `gorm:"type:uuid;index" json:"endpoint_id,omitempty"`
+	Method       string      `gorm:"not null" json:"method"`
+	Path         string      `gorm:"not null" json:"path"`
+	Headers      JSONMap     `gorm:"type:jsonb" json:"headers"`
+	QueryParams  JSONMap     `gorm:"type:jsonb" json:"query_params"`
+	Body         string      `json:"body"`
+	Matched      bool        `gorm:"default:false" json:"matched"`
+	ResponseCode int         `json:"response_code"`
+	ReceivedAt   time.Time   `gorm:"default:CURRENT_TIMESTAMP" json:"received_at"`
 }
 
 // TableName specifies the table name with schema
@@ -153,12 +154,12 @@ func (MockRequest) TableName() string {
 
 // MockState represents server state for stateful mocking
 type MockState struct {
-	ID           uuid.UUID              `gorm:"type:uuid;primary_key;default:gen_random_uuid()" json:"id"`
-	MockServerID uuid.UUID              `gorm:"type:uuid;not null;index" json:"mock_server_id"`
-	MockServer   *MockServer            `gorm:"foreignKey:MockServerID" json:"mock_server,omitempty"`
-	StateKey     string    `gorm:"not null;index" json:"state_key"`
-	StateValue   JSONMap   `gorm:"type:jsonb;not null" json:"state_value"`
-	UpdatedAt    time.Time              `json:"updated_at"`
+	ID           uuid.UUID   `gorm:"type:uuid;primary_key;default:gen_random_uuid()" json:"id"`
+	MockServerID uuid.UUID   `gorm:"type:uuid;not null;index" json:"mock_server_id"`
+	MockServer   *MockServer `gorm:"foreignKey:MockServerID" json:"mock_server,omitempty"`
+	StateKey     string      `gorm:"not null;index" json:"state_key"`
+	StateValue   JSONMap     `gorm:"type:jsonb;not null" json:"state_value"`
+	UpdatedAt    time.Time   `json:"updated_at"`
 }
 
 // TableName specifies the table name with schema

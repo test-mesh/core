@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/test-mesh/core/core/cli/cmd"
+	"github.com/test-mesh/core/cli/cmd"
 )
 
 func main() {

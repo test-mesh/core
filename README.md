@@ -1,13 +1,36 @@
 # TestMesh Core
 
-The public CLI, execution agent, YAML runner, and plugin SDK.
+Run YAML integration tests from a checkout or in CI. Core includes the CLI,
+execution agent, runner, and plugin SDKs.
+
+## Run from source
+
+Install Go 1.25 or newer, then run:
 
 ```sh
-go run ./core/cli --help
-go run ./core/cli studio /path/to/checkout
+go build -o bin/testmesh ./cli
+./bin/testmesh --help
+./bin/testmesh validate path/to/flow.yaml
+./bin/testmesh run path/to/flow.yaml
 go test ./...
 ```
 
-Studio Free runs through the CLI and opens a local YAML workbench. The shared
-Studio application is maintained in the separate Studio repository. The public
-site and product documentation belong to the Portal repository.
+Build the remote execution agent with `go build -o bin/testmesh-agent ./agent`.
+See the [agent guide](agent/README.md) for deployment and runner configuration.
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `cli/` | TestMesh commands and the loopback bridge for local Studio workspaces |
+| `agent/` | Agent executable for running tests near the systems under test |
+| `internal/runner/` | Execution engine, actions, assertions, mocks, and YAML parsing |
+| `internal/storage/` | Flow, execution, and mock contracts used by the runtime |
+| `plugins/` | SDKs and example plugins |
+| `examples/` and `demo-services/` | Sample flows and services |
+
+The separate Studio repository owns the dashboard, Team API, and database
+migrations. Start Studio first, then run `testmesh studio /path/to/checkout` to
+open the dashboard’s YAML workbench. Core connects to
+`http://127.0.0.1:8080` by default. Use `--dashboard-url` for another local port.
+The Portal repository owns the public website and product documentation.

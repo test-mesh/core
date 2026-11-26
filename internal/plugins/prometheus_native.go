@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/test-mesh/core/core/runner/assertions"
+	"github.com/test-mesh/core/internal/runner/assertions"
 	"github.com/test-mesh/core/internal/storage/models"
 	"go.uber.org/zap"
 )

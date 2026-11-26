@@ -6,7 +6,7 @@ import (
 	"fmt"
 
 	"github.com/neo4j/neo4j-go-driver/v5/neo4j"
-	"github.com/test-mesh/core/core/runner/assertions"
+	"github.com/test-mesh/core/internal/runner/assertions"
 	"github.com/test-mesh/core/internal/storage/models"
 	"go.uber.org/zap"
 )
